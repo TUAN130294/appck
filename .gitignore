@@ -1,0 +1,31 @@
+# ---- DỮ LIỆU THẬT: tuyệt đối không đưa lên ----
+# Chứng từ đối soát đã ký của công ty: có số tiền, con dấu, chữ ký.
+input/
+output/
+*.pdf
+
+# Ảnh chụp màn hình chụp trên chứng từ thật -> cũng là dữ liệu thật.
+docs/images/
+
+# Cấu hình cá nhân của từng máy (URL Google Sheet, bản danh sách đã tải).
+*.local.json
+cau-hinh.json
+danh-sach-chuan.json
+
+# ---- Kết quả build: dựng lại được, nặng hàng GB ----
+app-tauri/node_modules/
+app-tauri/dist-res/
+app-tauri/src-tauri/target/
+app-tauri/src-tauri/gen/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# Bộ cài đã dựng (~97MB, vượt giới hạn file của GitHub).
+*-setup.exe
+*.msi
+
+# Thư mục làm việc của công cụ review.
+.codex-review/

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CK Hub",
+  "mainBinaryName": "ck-hub",
+  "version": "1.0.0",
+  "identifier": "vn.ckhub.tools",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "CK Hub — Bộ công cụ phòng Chiết khấu",
+        "width": 1280,
+        "height": 760,
+        "minWidth": 1000,
+        "minHeight": 560,
+        "resizable": true,
+        "dragDropEnabled": true,
+        "label": "main"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self'"
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "resources": {
+      "../dist-res/engine": "engine",
+      "../dist-res/tesseract": "tesseract"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  }
+}

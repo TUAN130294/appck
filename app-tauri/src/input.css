@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Font icon để trong máy — Tauri chặn tải từ CDN ngoài */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+@layer base {
+  :root {
+    --c-canvas: 246 247 250;
+    --c-surface: 255 255 255;
+    --c-sidebar: 250 251 253;
+    --c-rail: 238 241 246;
+    --c-line: 224 227 233;
+    --c-hover: 240 242 246;
+    --c-ink: 24 28 35;
+    --c-muted: 115 122 134;
+    --c-brand: 32 92 214;
+    --c-brand-600: 24 74 178;
+    --c-warn: 176 106 0;
+    --c-ok: 22 122 70;
+  }
+  .dark {
+    --c-canvas: 17 20 26;
+    --c-surface: 24 28 36;
+    --c-sidebar: 20 24 31;
+    --c-rail: 14 17 22;
+    --c-line: 46 52 63;
+    --c-hover: 34 40 50;
+    --c-ink: 232 235 240;
+    --c-muted: 143 151 164;
+    --c-brand: 88 143 255;
+    --c-brand-600: 110 160 255;
+    --c-warn: 226 156 46;
+    --c-ok: 65 178 120;
+  }
+  body { -webkit-user-select: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--c-line)); border-radius: 6px;
+    border: 3px solid rgb(var(--c-canvas));
+  }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+@layer components {
+  .ms {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal; font-style: normal; line-height: 1;
+    letter-spacing: normal; text-transform: none; display: inline-block;
+    white-space: nowrap; word-wrap: normal; direction: ltr;
+    -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: -0.15em;
+  }
+}

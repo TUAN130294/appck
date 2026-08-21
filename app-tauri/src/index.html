@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Che dòng PDF</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="layout.css" />
+</head>
+<body class="bg-canvas text-ink font-sans antialiased select-none">
+
+<div id="shell">
+
+  <!-- ====== Thanh công cụ (CK Hub) ======
+       Mỗi công cụ của tổ là một biểu tượng ở đây. Thêm công cụ mới chỉ cần
+       thêm một mục vào mảng TOOLS trong app.js — không đụng vào HTML. -->
+  <nav id="rail" class="bg-rail border-r border-line">
+    <div id="rail-brand" class="w-10 h-10 rounded-xl bg-brand text-white grid place-items-center
+                                font-bold text-[13px] tracking-tight select-none" title="CK Hub">CK</div>
+    <div id="rail-tools" class="flex flex-col items-center gap-1.5"></div>
+    <div id="rail-foot" class="flex flex-col items-center gap-1.5">
+      <button id="btn-env" class="rail-btn" title="Kiểm tra cài đặt">
+        <span class="ms text-[20px]">fact_check</span>
+      </button>
+      <button id="btn-theme" class="rail-btn" title="Đổi nền sáng/tối">
+        <span class="ms text-[20px]" id="theme-icon">dark_mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====== Cột của công cụ đang mở ====== -->
+  <nav id="side" class="bg-sidebar border-r border-line">
+    <div class="px-5 pt-5 pb-4">
+      <h1 id="tool-name" class="text-[15px] font-bold leading-tight">Che dòng PDF</h1>
+      <p id="tool-sub" class="text-[11px] text-muted leading-tight">Biên bản đã ký</p>
+    </div>
+
+    <div class="px-4">
+      <button id="btn-add" class="w-full h-9 rounded-lg bg-brand hover:bg-brand-600 text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 transition">
+        <span class="ms text-[18px]">add</span> Thêm file PDF
+      </button>
+    </div>
+
+    <div id="side-files" class="mt-5 px-3">
+      <p class="px-2 pb-1.5 text-[10px] font-bold tracking-wider text-muted">TỆP ĐANG MỞ</p>
+      <ul id="file-list" class="space-y-0.5"></ul>
+      <div id="file-empty" class="px-2 py-8 text-center">
+        <span class="ms text-[34px] text-line">upload_file</span>
+        <p class="mt-1 text-[12px] text-muted leading-snug">Chưa có file nào.<br/>Kéo thả PDF vào cửa sổ.</p>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-line">
+      <p class="px-2 text-[10px] text-muted leading-snug">CK Hub · Bộ công cụ phòng Chiết khấu</p>
+    </div>
+  </nav>
+
+  <!-- ============ Vùng chính ============ -->
+  <div id="colmain">
+
+    <header class="h-14 shrink-0 border-b border-line flex items-center gap-3 px-6 bg-surface">
+      <div class="min-w-0">
+        <h2 id="doc-title" class="text-[14px] font-semibold truncate">Chưa chọn file</h2>
+        <p id="doc-sub" class="text-[11px] text-muted truncate">Thêm một file PDF để bắt đầu</p>
+      </div>
+      <div class="ml-auto flex items-center gap-2">
+        <div id="search-wrap" class="relative hidden">
+          <span class="ms absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-muted">search</span>
+          <input id="search" type="text" placeholder="Tìm hãng, nhóm hàng..."
+                 class="h-9 w-56 pl-8 pr-3 rounded-lg bg-canvas border border-line text-[13px] outline-none focus:border-brand transition" />
+        </div>
+        <button id="btn-ocr-warn" class="hidden h-9 px-3 rounded-lg border border-warn/40 bg-warn/10 text-warn text-[12px] font-semibold items-center gap-1.5 transition" title="Máy chưa có gói OCR tiếng Việt — chữ đọc ra sẽ sai dấu">
+          <span class="ms text-[17px]">translate</span> Thiếu OCR tiếng Việt
+        </button>
+        <button id="btn-warn" class="hidden h-9 px-3 rounded-lg border border-warn/40 bg-warn/10 text-warn text-[12px] font-semibold items-center gap-1.5">
+          <span class="ms text-[17px]">warning</span><span id="warn-count"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bảng dòng -->
+    <main id="work">
+      <section id="pane">
+        <div id="table-bar" class="hidden border-b border-line px-6 bg-surface">
+          <div class="min-h-[44px] flex flex-wrap items-center gap-2 py-1.5">
+            <!-- Chuyển giữa bảng chữ và ảnh trang -->
+            <div class="flex rounded-lg border border-line overflow-hidden shrink-0">
+              <button data-tab="rows" class="tab h-7 px-3 text-[12px] font-semibold whitespace-nowrap shrink-0 transition">Bảng dòng</button>
+              <button data-tab="page" class="tab h-7 px-3 text-[12px] font-semibold whitespace-nowrap shrink-0 border-l border-line transition">Ảnh trang</button>
+            </div>
+            <div class="ml-auto flex items-center gap-2">
+              <button id="btn-all" class="h-7 px-2.5 rounded-md border border-line text-[12px] hover:bg-hover transition">Chọn tất cả</button>
+              <button id="btn-none" class="h-7 px-2.5 rounded-md border border-line text-[12px] hover:bg-hover transition">Bỏ chọn</button>
+            </div>
+          </div>
+          <!-- Lọc theo trạng thái: sau khi áp dụng từ khóa, các dòng được giữ
+               nằm rải rác giữa hàng trăm dòng nên phải lọc mới thấy được. -->
+          <div id="chips" class="h-10 flex items-center gap-1.5 pb-1"></div>
+        </div>
+
+        <div id="page-view" class="hidden">
+          <div class="min-h-[44px] shrink-0 border-b border-line flex flex-wrap items-center gap-2 px-6 py-1.5 bg-surface">
+            <button id="pg-prev" class="h-7 w-7 grid place-items-center rounded-md border border-line hover:bg-hover transition"><span class="ms text-[16px]">chevron_left</span></button>
+            <span id="pg-label" class="text-[12px] font-semibold min-w-[90px] text-center"></span>
+            <button id="pg-next" class="h-7 w-7 grid place-items-center rounded-md border border-line hover:bg-hover transition"><span class="ms text-[16px]">chevron_right</span></button>
+            <div class="ml-1 flex rounded-lg border border-line overflow-hidden shrink-0">
+              <button data-view="masked" class="vw h-7 px-3 text-[12px] font-semibold whitespace-nowrap shrink-0 transition">Sau khi che</button>
+              <button data-view="orig" class="vw h-7 px-3 text-[12px] font-semibold whitespace-nowrap shrink-0 border-l border-line transition">Bản gốc</button>
+            </div>
+            <!-- Phóng to / thu nhỏ. "Vừa khung" = ảnh vừa đúng bề ngang khung xem;
+                 bấm vào số phần trăm để về lại mức đó. Giữ Ctrl + lăn chuột cũng được. -->
+            <button id="pg-hand" class="ml-1 h-7 w-7 grid place-items-center rounded-lg border border-line hover:bg-hover transition shrink-0" title="Kéo trang bằng chuột">
+              <span class="ms text-[17px]">back_hand</span>
+            </button>
+            <div class="ml-1 flex items-center rounded-lg border border-line overflow-hidden shrink-0">
+              <button id="pg-out" class="h-7 w-7 grid place-items-center hover:bg-hover transition" title="Thu nhỏ (Ctrl + lăn chuột)"><span class="ms text-[17px]">zoom_out</span></button>
+              <button id="pg-fit" class="h-7 px-2.5 text-[12px] font-semibold border-x border-line hover:bg-hover transition whitespace-nowrap shrink-0 min-w-[88px]" title="Về vừa khung">Vừa khung</button>
+              <button id="pg-in" class="h-7 w-7 grid place-items-center hover:bg-hover transition" title="Phóng to (Ctrl + lăn chuột)"><span class="ms text-[17px]">zoom_in</span></button>
+            </div>
+            <span id="pg-note" class="ml-auto text-[11px] text-muted text-right"></span>
+          </div>
+          <div id="pg-scroll" class="overflow-auto p-5 bg-canvas">
+            <!-- Xếp dọc tất cả các trang để cuộn thẳng, không phải bấm sang trang.
+                 Mỗi ô được chừa sẵn đúng chiều cao theo tỉ lệ trang, ảnh nạp tới
+                 đâu cũng không làm nội dung nhảy. -->
+            <div id="pg-stack"></div>
+          </div>
+        </div>
+
+        <div id="scroller">
+          <table class="w-full text-[13px]">
+            <thead id="thead" class="hidden sticky top-0 z-10 bg-surface border-b border-line">
+              <tr class="text-left text-[11px] font-bold tracking-wide text-muted">
+                <th class="w-12 py-2 pl-6">GIỮ</th>
+                <th class="w-16 py-2">DÒNG</th>
+                <th class="w-44 py-2">HÃNG</th>
+                <th class="py-2">NHÓM HÀNG</th>
+                <th class="w-64 py-2 pr-6">GHI CHÚ</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+
+          <div id="welcome" class="grid place-items-center px-8">
+            <div class="text-center max-w-sm">
+              <span class="ms text-[56px] text-line">picture_as_pdf</span>
+              <h3 class="mt-2 text-[16px] font-bold">Che dòng trên PDF đã ký</h3>
+              <p class="mt-1 text-[13px] text-muted leading-relaxed">
+                Giữ nguyên con dấu, chữ ký và khung bảng.
+                Thêm file PDF rồi nhập từ khóa để chọn dòng cần giữ lại.
+              </p>
+              <button id="btn-add2" class="mt-4 h-9 px-4 rounded-lg bg-brand hover:bg-brand-600 text-white text-[13px] font-semibold transition">
+                Thêm file PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cột cài đặt -->
+      <aside id="settings" class="border-l border-line bg-surface">
+        <div class="p-5 space-y-5">
+
+          <section>
+            <h3 class="text-[10px] font-bold tracking-wider text-muted mb-2 flex items-center gap-1.5">
+              <span class="ms text-[15px] text-brand">filter_alt</span> TỪ KHÓA GIỮ LẠI
+            </h3>
+            <label class="block text-[12px] font-semibold mb-1">Hãng</label>
+            <input id="kw-hang" type="text" placeholder="Apple, Samsung, LG"
+                   class="w-full h-9 px-3 rounded-lg bg-canvas border border-line text-[13px] outline-none focus:border-brand transition" />
+            <p class="mt-1 text-[11px] text-muted">Nhiều từ khóa cách nhau dấu phẩy</p>
+
+            <label class="block text-[12px] font-semibold mt-3 mb-1">Nhóm hàng</label>
+            <input id="kw-nhom" type="text" placeholder="Máy giặt, Tủ lạnh"
+                   class="w-full h-9 px-3 rounded-lg bg-canvas border border-line text-[13px] outline-none focus:border-brand transition" />
+            <p class="mt-1 text-[11px] text-muted">Để trống = không lọc theo nhóm</p>
+            <button id="btn-apply" class="mt-3 w-full h-9 rounded-lg border border-brand text-brand text-[13px] font-semibold hover:bg-brand/5 transition">
+              Áp dụng từ khóa
+            </button>
+          </section>
+
+          <section class="pt-4 border-t border-line">
+            <h3 class="text-[10px] font-bold tracking-wider text-muted mb-2 flex items-center gap-1.5">
+              <span class="ms text-[15px] text-brand">menu_book</span> DANH SÁCH CHUẨN
+            </h3>
+            <div class="flex items-center gap-2 mb-1">
+              <label class="text-[12px] font-semibold">URL Google Apps Script</label>
+              <button id="btn-guide" class="ml-auto h-6 px-2 rounded-md border border-line text-[11px] font-semibold text-brand hover:bg-hover flex items-center gap-1 transition">
+                <span class="ms text-[14px]">help</span> Hướng dẫn
+              </button>
+            </div>
+            <input id="cat-url" type="text" placeholder="https://script.google.com/macros/s/.../exec"
+                   class="w-full h-9 px-3 rounded-lg bg-canvas border border-line text-[12px] outline-none focus:border-brand transition" />
+            <button id="btn-cat" class="mt-2 h-8 px-3 rounded-lg border border-line text-[12px] font-semibold hover:bg-hover flex items-center gap-1.5 transition">
+              <span class="ms text-[16px]">sync</span> Tải danh sách
+            </button>
+            <p id="cat-status" class="mt-2 text-[11px] text-muted leading-snug"></p>
+          </section>
+
+          <section class="pt-4 border-t border-line">
+            <h3 class="text-[10px] font-bold tracking-wider text-muted mb-2 flex items-center gap-1.5">
+              <span class="ms text-[15px] text-brand">visibility_off</span> KIỂU CHE
+            </h3>
+            <label class="flex items-center gap-2.5 h-9 px-3 rounded-lg border border-line cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand/5 transition">
+              <input type="radio" name="style" value="white" checked class="accent-brand" />
+              <span class="text-[13px]">Che kín (trắng)</span>
+              <span class="ml-auto text-[10px] font-bold text-ok">AN TOÀN NHẤT</span>
+            </label>
+            <label class="mt-2 flex items-center gap-2.5 h-9 px-3 rounded-lg border border-line cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand/5 transition">
+              <input type="radio" name="style" value="blur" class="accent-brand" />
+              <span class="text-[13px]">Ô vuông mờ (pixel hóa)</span>
+            </label>
+          </section>
+
+        </div>
+      </aside>
+    </main>
+
+    <!-- Thanh hành động -->
+    <footer class="h-16 shrink-0 border-t border-line flex items-center gap-3 px-6 bg-surface">
+      <div class="min-w-0 flex-1">
+        <p id="status" class="text-[12px] text-muted truncate">Sẵn sàng.</p>
+        <div id="progress" class="hidden mt-1.5 h-1 w-56 rounded-full bg-line overflow-hidden">
+          <div class="h-full w-1/3 bg-brand rounded-full animate-slide"></div>
+        </div>
+      </div>
+      <button id="btn-batch" class="h-9 px-4 rounded-lg border border-line text-[13px] font-semibold hover:bg-hover flex items-center gap-1.5 transition">
+        <span class="ms text-[17px]">library_books</span> Tạo hàng loạt
+      </button>
+      <button id="btn-make" class="h-9 px-5 rounded-lg bg-brand hover:bg-brand-600 text-white text-[13px] font-semibold flex items-center gap-1.5 transition disabled:opacity-40">
+        <span class="ms text-[17px]">save</span> Tạo PDF
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- Hộp thoại -->
+<!-- Hướng dẫn dựng Google Sheet, mở ngay trong app: người dùng không phải đi
+     tìm file tài liệu ở đâu khác, và mã script chép được bằng một cú bấm.
+     Ba tầng: tiêu đề và nút đứng yên, chỉ #guide-body cuộn. -->
+<div id="guide" class="hidden fixed inset-0 z-50 bg-black/45">
+  <div id="guide-card" class="rounded-2xl bg-surface border border-line shadow-2xl">
+
+    <div class="px-6 pt-5 pb-4 border-b border-line flex items-start gap-3 shrink-0">
+      <span class="ms text-[24px] text-brand">menu_book</span>
+      <div class="min-w-0">
+        <h3 class="text-[15px] font-bold leading-tight">Lấy danh sách chuẩn từ Google Sheet</h3>
+        <p class="text-[12px] text-muted leading-snug mt-0.5">Làm một lần. Sau đó thêm hãng mới chỉ cần gõ vào Sheet, không phải cài lại app.</p>
+      </div>
+      <button id="guide-x" class="ml-auto ms text-[20px] text-muted hover:text-ink">close</button>
+    </div>
+
+    <div id="guide-body" class="px-6 py-4 space-y-4 text-[13px] leading-relaxed">
+
+      <div class="flex gap-3">
+        <span class="shrink-0 w-6 h-6 rounded-full bg-brand text-white grid place-items-center text-[12px] font-bold">1</span>
+        <div>Mở <b>sheet.new</b> để tạo một Google Sheet trống.</div>
+      </div>
+
+      <div class="flex gap-3">
+        <span class="shrink-0 w-6 h-6 rounded-full bg-brand text-white grid place-items-center text-[12px] font-bold">2</span>
+        <div>
+          Trong Sheet: <b>Tiện ích mở rộng → Apps Script</b>. Xoá hết code mẫu, dán mã bên dưới vào, bấm lưu.
+          <button id="guide-copy" class="mt-2 h-8 px-3 rounded-lg bg-brand hover:bg-brand-600 text-white text-[12px] font-semibold flex items-center gap-1.5 transition">
+            <span class="ms text-[16px]">content_copy</span><span id="guide-copy-txt">Chép mã script</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <span class="shrink-0 w-6 h-6 rounded-full bg-brand text-white grid place-items-center text-[12px] font-bold">3</span>
+        <div class="min-w-0">
+          Ở thanh trên, ô chọn hàm phải là <code class="px-1 rounded bg-canvas border border-line">taoMau</code>, rồi bấm <b>Chạy</b>.
+          <div class="mt-2 rounded-lg border border-line overflow-hidden select-none">
+            <div class="flex items-center gap-3 px-3 py-2 bg-canvas border-b border-line text-[12px]">
+              <span class="flex items-center gap-1 text-muted"><span class="ms text-[16px]">play_arrow</span> Chạy</span>
+              <span class="flex items-center gap-1 text-muted"><span class="ms text-[16px]">bug_report</span> Gỡ lỗi</span>
+              <span class="flex items-center gap-1 px-2 py-0.5 rounded border-2 border-brand text-brand font-bold">taoMau <span class="ms text-[15px]">arrow_drop_down</span></span>
+              <span class="text-muted">Nhật ký thực thi</span>
+            </div>
+            <div class="px-3 py-2 text-[12px] text-muted leading-snug">Bấm vào ô có viền xanh để chọn hàm. Danh sách xổ ra có <span class="opacity-60">doGet · docCot · dienTab</span> — <b class="text-ink">phải chọn taoMau</b>.</div>
+          </div>
+          <div class="mt-2 text-[12px] text-muted leading-snug">
+            Google sẽ hỏi quyền — chọn <i>Xem lại quyền, tài khoản của bạn, Nâng cao, Đi tới, Cho phép</i>.
+            Xong bước này Sheet tự có 3 tab <b>Hang</b> (114 hãng), <b>Nhom</b> (66 nhóm), <b>BoQua</b> — đã điền sẵn từ dữ liệu thật.
+            <b>Hãy đọc soát lại</b> rồi mới đi tiếp.
+          </div>
+          <div class="mt-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-[12px] leading-snug">
+            <b>Chạy xong mà Sheet trống?</b> Gần như chắc chắn là chạy nhầm hàm — <code>doGet</code> xong sau một giây và không tạo gì cả. Chọn lại <b>taoMau</b> rồi chạy lần nữa.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <span class="shrink-0 w-6 h-6 rounded-full bg-brand text-white grid place-items-center text-[12px] font-bold">4</span>
+        <div class="min-w-0">
+          <b>Triển khai, Tạo bản triển khai mới</b>: loại <b>Ứng dụng web</b>, thực thi <b>với tư cách Tôi</b>, quyền truy cập <b>Bất kỳ ai</b>.
+          <div class="mt-1.5 text-[12px] text-muted">Phải chọn "Bất kỳ ai", nếu không app sẽ nhận về trang đăng nhập thay vì danh sách.</div>
+          <div class="mt-1.5">Chép <b>URL ứng dụng web</b> dán vào ô URL bên phải, bấm <b>Tải danh sách</b>.</div>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-line bg-canvas px-3.5 py-3 text-[12px] leading-relaxed">
+        <b>Về khoản cấp quyền:</b> chỉ có <b>một</b> lần bấm Cho phép ở bước 3, là Google hỏi script có được đọc Sheet của chính bạn không. <b>Không</b> phải tạo dự án Google Cloud, <b>không</b> phải bật API, <b>không</b> phải tải tệp khoá hay token về máy.
+        <div class="mt-1.5 text-muted">App gọi URL bằng một lệnh tải trần, không mang theo tài khoản nào. Đổi lại, ai có URL cũng đọc được danh sách — nên Sheet chỉ nên chứa tên hãng và tên nhóm hàng, đừng để số liệu vào đó.</div>
+      </div>
+
+      <div class="rounded-lg border border-line bg-canvas px-3.5 py-3 text-[12px] leading-relaxed">
+        <b>Về sau:</b> URL chỉ phải dán <b>một lần cho mỗi máy</b> — app nhớ lại ở <code>~/.ck_hub/cau-hinh.json</code>. Thêm hãng mới thì gõ thẳng vào Sheet, không cần đụng tới script, cũng không cần triển khai lại. Mỗi lần mở app nó tự tải và báo có gì mới.
+        <div class="mt-1.5 text-muted">App chỉ TẢI danh sách về. Không có dữ liệu nào trong PDF được gửi đi.</div>
+      </div>
+
+    </div>
+
+    <div class="px-6 py-3.5 border-t border-line flex justify-end shrink-0">
+      <button id="guide-ok" class="h-9 px-4 rounded-lg bg-brand hover:bg-brand-600 text-white text-[13px] font-semibold transition">Đã hiểu</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="modal" class="hidden fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm px-6">
+  <div class="w-full max-w-md rounded-xl bg-surface border border-line shadow-2xl overflow-hidden">
+    <div class="px-5 pt-5 pb-3 flex gap-3">
+      <span id="modal-icon" class="ms text-[24px] text-warn shrink-0">warning</span>
+      <div class="min-w-0">
+        <h4 id="modal-title" class="text-[14px] font-bold"></h4>
+        <p id="modal-body" class="mt-1.5 text-[13px] text-muted leading-relaxed whitespace-pre-line"></p>
+      </div>
+    </div>
+    <div class="px-5 py-3 bg-canvas border-t border-line flex justify-end gap-2">
+      <button id="modal-no" class="h-8 px-3 rounded-lg border border-line text-[13px] hover:bg-hover transition">Hủy</button>
+      <button id="modal-yes" class="h-8 px-3 rounded-lg bg-brand text-white text-[13px] font-semibold hover:bg-brand-600 transition">Đồng ý</button>
+    </div>
+  </div>
+</div>
+
+<div id="js-error" class="hidden fixed top-0 inset-x-0 z-[100] bg-red-600 text-white text-[12px] font-mono p-3 whitespace-pre-wrap max-h-48 overflow-auto"></div>
+<div id="js-error" class="hidden fixed top-0 inset-x-0 z-[100] bg-warn text-white text-[12px] font-mono p-3 whitespace-pre-wrap max-h-40 overflow-auto"></div>
+<script src="errors.js"></script>
+<script src="apps-script.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

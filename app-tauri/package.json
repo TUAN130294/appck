@@ -1,0 +1,14 @@
+{
+  "name": "ck-hub",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i src/input.css -o src/styles.css --minify",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "tailwindcss": "^3.4.17"
+  }
+}
