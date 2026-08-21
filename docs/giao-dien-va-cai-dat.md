@@ -128,4 +128,3 @@ python "App_CheDong_PDF ver10.py"
 | Nền tối | Không có | Có, nhớ lựa chọn |
 | Tiến trình | Chỉ có dòng chữ | Thanh chạy khi đang xử lý |
 
-![Bản cũ](images/truoc-khi-sua-chinh.png)

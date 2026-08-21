@@ -29,3 +29,12 @@ dist/
 
 # Thư mục làm việc của công cụ review.
 .codex-review/
+
+# ---- Không cần cho người kế nhiệm ----
+# Bản thử nghiệm đầu (tkinter) — đã bị bản Tauri thay hoàn toàn.
+App_CheDong_PDF ver*.py
+# Nhật ký làm việc; phần cần nhớ đã gộp vào README.
+plans/
+# Hướng dẫn bản Word cũ — đã thay bằng docs/*.md.
+*.docx
+app-tauri/CHAY-THU.txt
